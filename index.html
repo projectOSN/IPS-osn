@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Misi OSN IPS SMP Indah Makmur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0a0e27;
+    --bg-deep2:#131a3d;
+    --panel:#171f47;
+    --panel-light:#1f2a5c;
+    --nebula:#8b5cf6;
+    --nebula-light:#a78bfa;
+    --cyan:#2dd4bf;
+    --gold:#fbbf24;
+    --coral:#fb7185;
+    --white:#f4f6ff;
+    --muted:#93a0c9;
+    --line:rgba(147,160,201,.18);
+    --shadow-glow: 0 0 40px rgba(139,92,246,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background: radial-gradient(ellipse at 20% -10%, #1c2560 0%, var(--bg-deep) 55%), var(--bg-deep);
+    color:var(--white);
+    font-family:'Nunito',sans-serif;
+    overflow-x:hidden;
+    position:relative;
+  }
+  h1,h2,h3,.display{font-family:'Baloo 2',cursive;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
+  }
+
+  #starfield{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .star{position:absolute;background:#fff;border-radius:50%;opacity:.7;animation:twinkle 3s ease-in-out infinite;}
+  @keyframes twinkle{0%,100%{opacity:.15;}50%{opacity:.9;}}
+  .drift-planet{position:absolute;border-radius:50%;filter:blur(.5px);opacity:.5;animation:drift 40s linear infinite;}
+  @keyframes drift{from{transform:translateX(-10vw) translateY(0);}to{transform:translateX(110vw) translateY(30px);}}
+
+  .app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px 60px;}
+
+  .screen{width:100%;max-width:800px;display:none;}
+  .screen.active{display:block;animation:fadeUp .5s ease both;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- school badge ---------- */
+  .school-badge{
+    display:flex;align-items:center;gap:12px;justify-content:center;
+    margin:4px auto 22px;padding:10px 20px 10px 10px;
+    background:linear-gradient(135deg, rgba(251,191,36,.1), rgba(139,92,246,.08));
+    border:1px solid rgba(251,191,36,.35);border-radius:999px;
+    width:fit-content;max-width:92vw;
+    box-shadow:0 0 30px rgba(251,191,36,.12);
+    animation:badgeIn .7s ease both;
+  }
+  @keyframes badgeIn{from{opacity:0;transform:translateY(-10px) scale(.9);}to{opacity:1;transform:translateY(0) scale(1);}}
+  .school-badge .crest{
+    flex:none;width:42px;height:42px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Baloo 2';font-weight:800;font-size:.95rem;color:#04121a;
+    background:conic-gradient(from 200deg, var(--gold), var(--nebula-light), var(--cyan), var(--gold));
+    box-shadow:0 0 16px rgba(251,191,36,.5);
+    animation:spinSlow 12s linear infinite;
+  }
+  @keyframes spinSlow{from{filter:hue-rotate(0deg);}to{filter:hue-rotate(360deg);}}
+  .school-badge .crest span{
+    background:var(--bg-deep2);width:34px;height:34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .school-badge .txt{text-align:left;line-height:1.25;}
+  .school-badge .txt .by{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800;}
+  .school-badge .txt .name{font-family:'Baloo 2';font-weight:700;font-size:1rem;
+    background:linear-gradient(90deg,var(--gold),#fff 60%,var(--nebula-light));
+    -webkit-background-clip:text;background-clip:text;color:transparent;}
+
+  .hero{text-align:center;margin-bottom:8px;}
+  .hero .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'Nunito';font-weight:800;font-size:.72rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--cyan);
+    background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.3);
+    padding:6px 14px;border-radius:999px;margin-bottom:14px;
+  }
+  .hero h1{
+    font-size:clamp(1.8rem,7vw,2.7rem);font-weight:800;margin:0 0 8px;
+    background:linear-gradient(90deg,#fff, var(--cyan) 55%, var(--nebula-light));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 40px rgba(139,92,246,.25);
+  }
+  .hero p{color:var(--muted);margin:0 auto 4px;font-size:1rem;max-width:520px;}
+
+  .score-strip{
+    display:flex;justify-content:center;gap:22px;margin:22px 0 6px;flex-wrap:wrap;
+  }
+  .score-chip{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:10px 18px;display:flex;align-items:center;gap:8px;font-weight:800;
+  }
+  .score-chip .val{color:var(--gold);font-family:'Baloo 2';font-size:1.1rem;}
+
+  .path-wrap{position:relative;margin:32px auto 10px;padding:10px 0 30px;}
+  .path-line{
+    position:absolute;left:50%;top:0;bottom:30px;width:3px;
+    background-image:linear-gradient(var(--muted) 60%, transparent 0);
+    background-size:3px 16px;background-repeat:repeat-y;
+    transform:translateX(-50%);opacity:.35;
+  }
+  .node-row{position:relative;display:flex;margin:22px 0;z-index:1;}
+  .node-row.left{justify-content:flex-start;padding-right:52%;}
+  .node-row.right{justify-content:flex-end;padding-left:52%;}
+
+  .planet-card{
+    position:relative;display:flex;align-items:center;gap:14px;
+    background:linear-gradient(160deg,var(--panel),var(--panel-light));
+    border:1px solid var(--line);border-radius:22px;padding:14px 18px;
+    cursor:pointer;transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    width:min(320px,74vw);
+  }
+  .planet-card:hover{transform:translateY(-4px) scale(1.02);box-shadow:var(--shadow-glow);border-color:rgba(139,92,246,.6);}
+  .planet-card:active{transform:translateY(-1px) scale(.99);}
+  .planet-orb{
+    flex:none;width:56px;height:56px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:1.5rem;
+    box-shadow:inset 0 -8px 16px rgba(0,0,0,.25), 0 0 22px var(--orb-glow,rgba(139,92,246,.5));
+    animation:float 4s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  .planet-info h3{margin:0 0 2px;font-size:1rem;font-weight:700;}
+  .planet-info span{color:var(--muted);font-size:.8rem;}
+  .planet-stars{position:absolute;top:8px;right:14px;font-size:.75rem;letter-spacing:1px;color:var(--gold);}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+  .back-btn{
+    background:none;border:1px solid var(--line);color:var(--muted);
+    padding:8px 14px;border-radius:12px;font-family:'Nunito';font-weight:700;
+    cursor:pointer;font-size:.85rem;transition:.2s;
+  }
+  .back-btn:hover{color:var(--white);border-color:var(--nebula-light);}
+
+  .stat-group{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+  .hearts{display:flex;gap:4px;font-size:1.15rem;}
+  .heart.lost{opacity:.18;filter:grayscale(1);}
+  .heart-break{animation:heartBreak .5s ease;}
+  @keyframes heartBreak{0%{transform:scale(1);}30%{transform:scale(1.5) rotate(-10deg);}100%{transform:scale(.2) rotate(20deg);opacity:0;}}
+
+  .streak-badge{display:flex;align-items:center;gap:5px;font-weight:800;color:var(--gold);font-size:.9rem;}
+
+  .progress-track{display:flex;gap:5px;margin-bottom:18px;flex-wrap:wrap;}
+  .progress-dot{flex:1;min-width:6px;height:8px;border-radius:6px;background:var(--panel);border:1px solid var(--line);transition:.3s;}
+  .progress-dot.done{background:var(--cyan);border-color:var(--cyan);}
+  .progress-dot.current{background:var(--nebula-light);border-color:var(--nebula-light);box-shadow:0 0 12px var(--nebula-light);}
+
+  .mascot-row{display:flex;justify-content:center;margin-bottom:6px;}
+  .mascot{font-size:2.4rem;display:inline-block;transition:transform .3s;}
+  .mascot.happy{animation:bounceHappy .6s ease;}
+  .mascot.sad{animation:wobbleSad .5s ease;}
+  @keyframes bounceHappy{0%{transform:translateY(0) rotate(0);}30%{transform:translateY(-18px) rotate(-8deg);}60%{transform:translateY(0) rotate(8deg);}100%{transform:translateY(0) rotate(0);}}
+  @keyframes wobbleSad{0%,100%{transform:rotate(0);}25%{transform:rotate(-10deg) translateX(-4px);}75%{transform:rotate(10deg) translateX(4px);}}
+
+  .timer-track{height:8px;border-radius:6px;background:var(--panel);overflow:hidden;margin-bottom:20px;border:1px solid var(--line);}
+  .timer-fill{height:100%;width:100%;background:var(--cyan);transition:width 1s linear, background .3s;border-radius:6px;}
+
+  .quiz-card{
+    position:relative;background:linear-gradient(160deg,var(--panel),var(--bg-deep2));
+    border:1px solid var(--line);border-radius:26px;padding:26px 24px;
+    text-align:left;overflow:hidden;
+  }
+  .quiz-card.shake{animation:shakeCard .45s;}
+  @keyframes shakeCard{0%,100%{transform:translateX(0);}20%{transform:translateX(-10px);}40%{transform:translateX(10px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+  .quiz-card.flash-correct{box-shadow:0 0 0 3px var(--cyan), 0 0 40px rgba(45,212,191,.4);}
+  .quiz-card.flash-wrong{box-shadow:0 0 0 3px var(--coral), 0 0 40px rgba(251,113,133,.4);}
+
+  .topic-tag{
+    display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--nebula-light);margin-bottom:10px;
+  }
+  .question-num{color:var(--muted);font-size:.8rem;font-weight:700;margin-bottom:4px;}
+  .question-text{font-size:clamp(1rem,3.6vw,1.2rem);font-weight:700;line-height:1.5;margin:0 0 18px;font-family:'Baloo 2';white-space:pre-line;}
+
+  .options-list{display:flex;flex-direction:column;gap:10px;}
+  .opt-btn{
+    display:flex;align-items:flex-start;gap:12px;text-align:left;
+    background:var(--bg-deep2);border:1.5px solid var(--line);color:var(--white);
+    border-radius:14px;padding:13px 15px;font-family:'Nunito';font-size:.95rem;font-weight:600;line-height:1.4;
+    cursor:pointer;transition:transform .15s ease, border-color .2s, background .2s;
+    width:100%;
+  }
+  .opt-btn:hover:not(:disabled){border-color:var(--nebula-light);transform:translateX(2px);}
+  .opt-btn:disabled{cursor:default;}
+  .opt-badge{
+    flex:none;width:26px;height:26px;border-radius:50%;background:var(--panel-light);
+    display:flex;align-items:center;justify-content:center;font-family:'Baloo 2';font-weight:700;font-size:.85rem;
+    border:1px solid var(--line);
+  }
+  .opt-btn.correct{background:rgba(45,212,191,.18);border-color:var(--cyan);color:var(--cyan);}
+  .opt-btn.correct .opt-badge{background:var(--cyan);color:#04121a;border-color:var(--cyan);}
+  .opt-btn.wrong{background:rgba(251,113,133,.18);border-color:var(--coral);color:var(--coral);}
+  .opt-btn.wrong .opt-badge{background:var(--coral);color:#04121a;border-color:var(--coral);}
+  .opt-btn.dim{opacity:.4;}
+
+  .float-points{
+    position:absolute;font-family:'Baloo 2';font-weight:800;font-size:1.4rem;color:var(--gold);
+    left:50%;top:14px;transform:translate(-50%,0);pointer-events:none;
+    animation:floatPts 1s ease forwards;
+  }
+  @keyframes floatPts{0%{opacity:0;transform:translate(-50%,10px) scale(.7);}20%{opacity:1;transform:translate(-50%,-10px) scale(1.1);}100%{opacity:0;transform:translate(-50%,-50px) scale(1);}}
+
+  #confetti-canvas{position:absolute;inset:0;pointer-events:none;}
+
+  .explain-box{
+    margin-top:16px;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.3);
+    border-radius:14px;padding:12px 16px;font-size:.86rem;color:var(--muted);text-align:left;display:none;
+  }
+  .explain-box.show{display:block;animation:fadeUp .3s ease both;}
+  .explain-box b{color:var(--white);}
+
+  .next-btn{
+    margin-top:20px;background:linear-gradient(90deg,var(--nebula),var(--cyan));
+    border:none;color:#04121a;font-family:'Baloo 2';font-weight:700;font-size:1rem;
+    padding:13px 28px;border-radius:14px;cursor:pointer;display:none;box-shadow:0 8px 24px rgba(45,212,191,.25);
+  }
+  .next-btn.show{display:inline-block;animation:fadeUp .3s ease both;}
+  .next-btn:hover{filter:brightness(1.08);}
+
+  .result-card{
+    background:linear-gradient(160deg,var(--panel),var(--bg-deep2));
+    border:1px solid var(--line);border-radius:26px;padding:40px 26px;text-align:center;
+  }
+  .result-stars{font-size:2.6rem;margin-bottom:6px;letter-spacing:6px;}
+  .result-stars span{display:inline-block;animation:popStar .5s ease both;}
+  .result-stars span:nth-child(2){animation-delay:.15s;}
+  .result-stars span:nth-child(3){animation-delay:.3s;}
+  @keyframes popStar{0%{transform:scale(0) rotate(-40deg);opacity:0;}70%{transform:scale(1.3) rotate(10deg);}100%{transform:scale(1) rotate(0);opacity:1;}}
+  .result-title{font-size:1.5rem;margin:6px 0 2px;}
+  .result-msg{color:var(--muted);margin-bottom:22px;}
+  .result-stats{display:flex;justify-content:center;gap:30px;margin-bottom:26px;flex-wrap:wrap;}
+  .result-stats div{text-align:center;}
+  .result-stats .num{font-family:'Baloo 2';font-size:1.6rem;color:var(--cyan);font-weight:700;}
+  .result-stats .lbl{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;}
+  .result-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .btn-primary,.btn-ghost{
+    font-family:'Baloo 2';font-weight:700;padding:12px 24px;border-radius:14px;cursor:pointer;font-size:.95rem;
+  }
+  .btn-primary{background:linear-gradient(90deg,var(--nebula),var(--cyan));border:none;color:#04121a;box-shadow:0 8px 24px rgba(45,212,191,.25);}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-ghost{background:none;border:1.5px solid var(--line);color:var(--white);}
+  .btn-ghost:hover{border-color:var(--nebula-light);}
+
+  footer{margin-top:34px;color:var(--muted);font-size:.78rem;text-align:center;opacity:.7;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<div id="starfield"></div>
+
+<div class="app">
+
+  <!-- ================= MENU ================= -->
+  <section id="screen-menu" class="screen active">
+    <div class="school-badge">
+      <div class="crest"><span>IM</span></div>
+      <div class="txt">
+        <div class="by">Dipersembahkan oleh</div>
+        <div class="name">SMP Indah Makmur</div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="eyebrow">🛰️ Misi OSN IPS</div>
+      <h1>Latihan Soal OSN Semi Final</h1>
+      <p>Berdasarkan Kumpulan Soal OSN IPS resmi. Pilih planet topik dan uji kesiapanmu!</p>
+    </div>
+
+    <div class="score-strip">
+      <div class="score-chip">⭐ Total Skor <span class="val" id="total-score">0</span></div>
+      <div class="score-chip">🪐 Planet Selesai <span class="val" id="planets-done">0/5</span></div>
+    </div>
+
+    <div class="path-wrap" id="planet-path">
+      <div class="path-line"></div>
+    </div>
+
+    <footer>Soal diadaptasi dari Kumpulan Soal OSN IPS (Pusat Prestasi Nasional).<br>© SMP Indah Makmur (SMP IM) Media Latihan OSN</footer>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="screen-game" class="screen">
+    <div class="topbar">
+      <button class="back-btn" id="btn-back">← Peta Bintang</button>
+      <div class="stat-group">
+        <div class="streak-badge">🔥 <span id="streak-val">0</span></div>
+        <div class="hearts" id="hearts-row"></div>
+        <div class="score-chip" style="padding:6px 12px;">⭐ <span class="val" id="game-score">0</span></div>
+      </div>
+    </div>
+
+    <div class="progress-track" id="progress-track"></div>
+
+    <div class="mascot-row"><span class="mascot" id="mascot">🛰️</span></div>
+
+    <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+
+    <div class="quiz-card" id="quiz-card">
+      <canvas id="confetti-canvas"></canvas>
+      <div class="topic-tag" id="topic-tag">Geografi</div>
+      <div class="question-num" id="question-num">Soal 1</div>
+      <div class="question-text" id="question-text">Soal akan muncul di sini</div>
+
+      <div class="options-list" id="options-list"></div>
+
+      <div class="explain-box" id="explain-box"></div>
+      <button class="next-btn" id="btn-next">Lanjut →</button>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="screen-result" class="screen">
+    <div class="result-card">
+      <div class="result-stars" id="result-stars"></div>
+      <h2 class="result-title" id="result-title">Misi Selesai!</h2>
+      <p class="result-msg" id="result-msg">Kerja bagus, penjelajah OSN!</p>
+      <div class="result-stats">
+        <div><div class="num" id="result-correct">0/10</div><div class="lbl">Benar</div></div>
+        <div><div class="num" id="result-score">0</div><div class="lbl">Skor</div></div>
+        <div><div class="num" id="result-streak">0</div><div class="lbl">Streak Terbaik</div></div>
+      </div>
+      <div class="result-actions">
+        <button class="btn-primary" id="btn-retry">🔁 Coba Lagi</button>
+        <button class="btn-ghost" id="btn-tomap">🗺️ Peta Bintang</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+  function pick(arr){return arr[randInt(0,arr.length-1)];}
+  function shuffle(arr){
+    const a=arr.slice();
+    for(let i=a.length-1;i>0;i--){const j=randInt(0,i);[a[i],a[j]]=[a[j],a[i]];}
+    return a;
+  }
+
+  /* ============ background starfield ============ */
+  const starfield = document.getElementById('starfield');
+  for(let i=0;i<70;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const size=Math.random()*2+1;
+    s.style.width=size+'px';s.style.height=size+'px';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*3)+'s';
+    starfield.appendChild(s);
+  }
+  const planetColors=['#8b5cf6','#2dd4bf','#fb7185','#fbbf24'];
+  for(let i=0;i<4;i++){
+    const p=document.createElement('div');
+    p.className='drift-planet';
+    const size=randInt(30,70);
+    p.style.width=size+'px';p.style.height=size+'px';
+    p.style.top=(randInt(5,90))+'%';
+    p.style.background=`radial-gradient(circle at 35% 30%, ${planetColors[i%planetColors.length]}, transparent 70%)`;
+    p.style.animationDuration=(randInt(35,70))+'s';
+    p.style.animationDelay=(-randInt(0,40))+'s';
+    starfield.appendChild(p);
+  }
+
+  /* ============ QUESTION BANK (dari Kumpulan Soal OSN IPS) ============ */
+  function Q(text, options, correct){ return {text, options, correct}; }
+
+  const GEOGRAFI = [
+    Q("Perhatikan pernyataan berikut ini!\n(1) Terjadinya banjir\n(2) Mencairnya geyser\n(3) Meluasnya kekeringan\n(4) Rusaknya ekosistem laut\n(5) Meningkatnya risiko kesehatan\nBerdasarkan pernyataan di atas, yang termasuk dampak pemanasan global terhadap kehidupan manusia dan lingkungan adalah ....",
+      ["(1), (2), dan (3)","(1), (3), dan (5)","(2), (4), dan (5)","(3), (4), dan (5)"], "(3), (4), dan (5)"),
+    Q("Pernyataan A: Tanaman pada umumnya melakukan respirasi pada siang dan malam hari untuk dapat menghasilkan oksigen yang dilepas ke udara dan sangat berguna bagi makhluk hidup.\nPernyataan B: Tanaman lebih banyak menghasilkan oksigen pada siang hari, sehingga makhluk hidup termasuk manusia dan hewan akan lebih mudah mendapatkannya.\nHubungan dua pernyataan yang tepat adalah ....",
+      ["pernyataan A benar, pernyataan B benar, dan ada hubungan","pernyataan A benar, pernyataan B benar, tetapi tidak ada hubungan","pernyataan A benar, pernyataan B salah","pernyataan A salah, pernyataan B benar"], "pernyataan A salah, pernyataan B benar"),
+    Q("Peta Indonesia menunjukkan lima wilayah berlabel A, B, C, D, dan E dari barat ke timur (A di Sumatra, B di Kalimantan, C di Jawa bagian selatan, D di sekitar Sulawesi/Maluku, E di Papua). Berdasarkan gambar tersebut, urutan pulau yang banyak terdapat tanah gambut adalah .....",
+      ["A, B, C","A, B, E","B, C, D","B, D, E"], "A, B, E"),
+    Q("Data wilayah:\nKota O: 20 Puskesmas, 65 dokter, 750.553 penduduk\nKota P: 26 Puskesmas, 71 dokter, 950.635 penduduk\nKota Q: 15 Puskesmas, 70 dokter, 567.987 penduduk\nKota R: 17 Puskesmas, 73 dokter, 720.781 penduduk\nBerdasarkan tabel di atas, pernyataan yang paling tepat adalah ....",
+      ["Kota O memiliki rasio jumlah Puskesmas terhadap jumlah penduduk paling rendah","Kota P memiliki rasio jumlah Puskesmas terhadap jumlah penduduk paling tinggi","Kota Q memiliki rasio jumlah dokter terhadap jumlah penduduk paling rendah","Kota R memiliki rasio jumlah dokter terhadap jumlah penduduk paling tinggi"], "Kota R memiliki rasio jumlah dokter terhadap jumlah penduduk paling tinggi"),
+    Q("Pernyataan A: Pemilahan sampah dapat membantu mengurangi volume sampah di TPA.\nPernyataan B: Membuang sampah di sungai menjadi pemicu terjadinya banjir.\nHubungan dua pernyataan yang tepat adalah ....",
+      ["pernyataan A benar, pernyataan B benar, dan ada hubungan","pernyataan A benar, pernyataan B benar, tetapi tidak ada hubungan","pernyataan A benar, pernyataan B salah","pernyataan A salah, pernyataan B benar"], "pernyataan A benar, pernyataan B benar, tetapi tidak ada hubungan"),
+    Q("Perhatikan pernyataan di bawah ini!\n(1) Tanah yang subur\n(2) Ketersediaan tenaga kerja\n(3) Lokasi dekat dengan bandara\n(4) Ketersediaan sumber daya\n(5) Kedekatan dengan pasar\nFaktor yang berpengaruh dalam pemilihan kawasan industri adalah ....",
+      ["(1), (2), dan (3)","(1), (3), dan (5)","(2), (4), dan (5)","(3), (4), dan (5)"], "(2), (4), dan (5)"),
+    Q("Pernyataan A: Sistem Subak menekankan pemerataan distribusi air untuk pertanian.\nPernyataan B: Krisis air yang terjadi di Bali disebabkan oleh pemanasan global.\nHubungan dua pernyataan yang tepat adalah ....",
+      ["pernyataan A benar, pernyataan B benar, dan ada hubungan","pernyataan A benar, pernyataan B benar, tetapi tidak ada hubungan","pernyataan A benar, pernyataan B salah","pernyataan A salah, pernyataan B benar"], "pernyataan A benar, pernyataan B benar, tetapi tidak ada hubungan"),
+    Q("Pernyataan A: Indonesia disebut sebagai negara maritim karena sebagian besar wilayahnya berupa laut yang menghubungkan berbagai pulau. Hal ini menuntut strategi pengelolaan laut yang menyeluruh untuk menjaga kedaulatan, memfasilitasi transportasi, dan mengoptimalkan perdagangan antar-pulau.\nPernyataan B: Laut Indonesia menyediakan berbagai jenis ikan bernilai ekonomi tinggi, termasuk tuna dan udang, yang menjadi komoditas ekspor penting bagi perekonomian nasional, serta mendukung ketahanan pangan lokal di berbagai provinsi pesisir.\nHubungan dua pernyataan yang tepat adalah ....",
+      ["pernyataan A benar, pernyataan B benar, dan ada hubungan","pernyataan A benar, pernyataan B benar, tetapi tidak ada hubungan","pernyataan A benar, pernyataan B salah","pernyataan A salah, pernyataan B benar"], "pernyataan A benar, pernyataan B benar, tetapi tidak ada hubungan"),
+    Q("Masyarakat pesisir di Maluku memiliki tradisi pelayaran dan rumah panggung; masyarakat pegunungan di Toraja menyesuaikan sistem terasering dengan ritme musim tanam; masyarakat di rawa Kalimantan Tengah memanfaatkan transportasi sungai dan membangun rumah panggung untuk menghindari gangguan hewan liar.\nKesimpulan yang paling tepat tentang pengaruh bentang alam terhadap keragaman masyarakat adalah …",
+      ["Berperan dalam menentukan jenis kegiatan ekonomi, sedangkan tradisi dan pola hidup masyarakat sebagian besar dipengaruhi faktor sosial dan politik lokal.",
+       "Berperan dalam membentuk pola hidup, strategi adaptasi, dan aspek sosial-budaya, namun tingkat variasi budaya juga dipengaruhi interaksi dengan wilayah lain dan kondisi historis setempat.",
+       "Berpengaruh minor terhadap keragaman budaya masyarakat terutama ditentukan oleh perdagangan dan kontak luar.",
+       "Perbedaan alam di tiap wilayah cenderung membuat masyarakat mengembangkan strategi hidup yang sama karena adaptasi terhadap kebutuhan dasar mereka."],
+      "Berperan dalam membentuk pola hidup, strategi adaptasi, dan aspek sosial-budaya, namun tingkat variasi budaya juga dipengaruhi interaksi dengan wilayah lain dan kondisi historis setempat."),
+    Q("Perhatikan pernyataan berikut ini!\n(1) Wilayah cekungan dengan batuan berpori tinggi, seperti karst dan aluvial, dapat menyimpan cadangan air tanah cukup besar meskipun permukaan terlihat kering.\n(2) Wilayah urban dengan permukaan tertutup beton memiliki potensi air tanah rendah meskipun curah hujannya tinggi, karena infiltrasi air terhambat.\n(3) Daerah dengan curah hujan tinggi dan tutupan hutan lebat memiliki infiltrasi yang baik, sehingga cadangan air tanah dan debit sungai relatif stabil sepanjang tahun.\n(4) Wilayah dengan tanah liat padat biasanya memiliki cadangan air tanah rendah, tetapi dapat menimbulkan genangan dan potensi banjir saat hujan lebat.\n(5) Aktivitas penebangan hutan dan konversi lahan menjadi perkebunan monokultur dapat menurunkan cadangan air tanah jangka panjang, meskipun topografi dan curah hujan mendukung.\nPernyataan yang paling tepat menggambarkan hubungan antara karakteristik fisik wilayah dan potensi sumber daya air adalah …",
+      ["(1), (2), dan (3)","(1), (3), dan (5)","(2), (4), dan (5)","(3), (4), dan (5)"], "(3), (4), dan (5)"),
+    Q("Perhatikan pernyataan berikut ini!\n(1) Wilayah Indonesia bagian barat cenderung menerima curah hujan lebih tinggi karena pengaruh angin muson barat yang datang dari Samudra Hindia.\n(2) Pulau-pulau di Indonesia bagian timur umumnya memiliki iklim lebih kering karena dipengaruhi oleh angin muson timur dan posisi relatif terhadap jalur pegunungan yang membentuk bayangan hujan.\n(3) Letak Indonesia di garis khatulistiwa menyebabkan sebagian besar wilayah memiliki suhu rata-rata tinggi sepanjang tahun.\n(4) Pulau-pulau kecil di selatan Sumatra dan Jawa memiliki risiko abrasi pantai yang tinggi karena terletak di jalur langsung angin barat laut.\n(5) Keanekaragaman flora dan fauna di Indonesia lebih dipengaruhi oleh jenis tanah daripada posisi geografis atau letak astronomis.\nPernyataan yang paling tepat mencerminkan pengaruh letak wilayah terhadap keadaan alam Indonesia adalah …",
+      ["(1), (2), dan (3)","(1), (3), dan (5)","(2), (4), dan (5)","(3), (4), dan (5)"], "(1), (2), dan (3)"),
+    Q("Perhatikan pernyataan berikut ini:\n(1) Mbok Ati sedang membatik dengan bahan dari kulit kayu Secang\n(2) Pak Amin mengambil ikan dengan menggunakan pukat harimau\n(3) Seto menanam sayur hidroponik untuk konsumsi keluarga sehari-hari\n(4) Pabrik tahu Pak Andi membuang bekas produksi ke sungai\nPernyataan di atas yang menunjukkan interaksi manusia dengan alam yang kontraproduktif dengan tujuan pembangunan berkelanjutan adalah ....",
+      ["(1) dan (2)","(1) dan (3)","(2) dan (3)","(2) dan (4)"], "(2) dan (4)")
+  ];
+
+  const SOSIOLOGI = [
+    Q("Interaksi manusia dengan alam seringkali menghasilkan suatu produk budaya tertentu yang digunakan oleh masyarakat. Bentuk interaksi tersebut tampak dalam contoh sebagai berikut:",
+      ["Batik Pesisir umumnya berwarna cerah dan bergambar makhluk hidup menunjukkan interaksi masyarakat dengan pedagang dari China",
+       "Kemunculan huruf Pegon sejak abad 14 menunjukkan bangsa kita sudah menjalin hubungan lama dengan bangsa Arab",
+       "Orang yang tinggal di dataran rendah cenderung memiliki suara yang lebih keras saat berbicara dibandingkan orang di dataran tinggi.",
+       "Kebiasaan minum madu merupakan peninggalan budaya karena dinilai bisa meningkatkan stamina tubuh"],
+      "Batik Pesisir umumnya berwarna cerah dan bergambar makhluk hidup menunjukkan interaksi masyarakat dengan pedagang dari China"),
+    Q("Salah satu pantai yang terkenal di Indonesia dikeluhkan wisatawan karena banyak sampah. Bupati menggagas ide untuk melibatkan lembaga keluarga, tokoh adat, dan pemerintah desa untuk bergotong royong dalam peningkatan partisipasi warga dalam kebersihan pantai. Solusi yang dapat dilakukan adalah….",
+      ["Meminta tokoh adat memberi hukuman kepada warga yang membuang sampah ke pantai",
+       "Menyuruh warga ikut serta dalam acara bersih pantai dengan ancaman denda pajak yang tinggi jika tidak ikut",
+       "Meminta keluarga mengirim wakil, tokoh adat memberi himbauan, pemerintah menyediakan alat dan hadiah",
+       "Mengandalkan keluarga dan petugas kebersihan desa untuk mengangkat sisa pohon dan sampah di pantai"],
+      "Meminta keluarga mengirim wakil, tokoh adat memberi himbauan, pemerintah menyediakan alat dan hadiah"),
+    Q("Belakangan ini terjadi peningkatan jumlah remaja yang terlibat tawuran antar kampung di daerah Kebon Kangkung. Pemerintah daerah bekerja sama dengan polisi, dinas sosial, tokoh agama, dan sekolah untuk membuat program pembinaan karakter. Peran yang dijalankan masing-masing lembaga sosial dalam mengatasi permasalahan tersebut adalah ....",
+      ["Sekolah mengawasi perilaku siswa, tokoh agama memberi sanksi, polisi mengatur jadwal belajar.",
+       "Pemerintah memberikan dana stimulan, tokoh agama memberi bimbingan moral, sekolah mengembangkan kegiatan positif.",
+       "Polisi membuat undang-undang baru, sekolah mengatur mengajarkan wirausaha, tokoh agama memberikan nasihat di sekolah.",
+       "Pemerintah menutup sekolah, tokoh agama memberi hukuman fisik, polisi membentuk tim penjualan tiket"],
+      "Pemerintah memberikan dana stimulan, tokoh agama memberi bimbingan moral, sekolah mengembangkan kegiatan positif."),
+    Q("Perhatikan pernyataan berikut ini!\n(1) Berperan memberikan pendidikan kepada anak\n(2) Terbentuk secara formal melalui pemerintah\n(3) Berfungsi hanya sebagai pengelola keuangan\n(4) Termasuk lembaga sosial primer\n(5) Berperan mengatur hubungan antaranggota keluarga\nPernyataan yang benar mengenai jenis dan peran lembaga keluarga adalah ….",
+      ["(1); (2); (3)","(1); (4); (5)","(2); (3); (4)","(3); (4); (5)"], "(1); (4); (5)"),
+    Q("Pada Hari Senin hampir di semua kawasan jalan akan dipadati oleh kendaraan dari berbagai penjuru. Banyak masyarakat yang memulai aktivitas setelah menikmati liburan bersama keluarga pada hari libur. Ada kalanya terjadi insiden kecelakaan yang melibatkan antarpengguna kendaraan. Di stasiun kereta akan dipadati dengan penumpang yang antri memadati ruang tunggu. Di berbagai kawasan sekolah, mulai banyak penjaja makanan yang berjualan menjual makanan untuk anak-anak sekolah.\nBentuk interaksi sosial manusia yang membentuk kelompok sosial kerumunan adalah ….",
+      ["Pengguna kendaraan di jalanan","Keluarga yang liburan bersama wisatawan lain","Masyarakat yang menonton kecelakaan","Penumpang yang antri di stasiun kereta"], "Masyarakat yang menonton kecelakaan"),
+    Q("Di sebuah wilayah penghasil nikel di Indonesia, pemerintah memberikan izin tambang kepada beberapa perusahaan besar. Lahan pertanian warga sekitar berkurang drastis karena alih fungsi lahan menjadi area pertambangan. Warga lokal kesulitan mendapatkan pekerjaan di perusahaan tambang karena keterbatasan keterampilan. Sebaliknya, tenaga kerja dari luar daerah mendominasi lapangan pekerjaan dan meningkatkan kesenjangan sosial di wilayah tersebut. Pengelolaan sumber daya alam yang memicu terjadinya persaingan dan ketimpangan sosial disebabkan oleh…",
+      ["Warga lokal tidak berminat bekerja di sektor tambang yang padat modal",
+       "Aktivitas tambang menyebabkan seluruh hasil nikel hanya diekspor ke luar negeri",
+       "Distribusi manfaat ekonomi tambang tidak merata antara pendatang dan warga lokal",
+       "Lahan tambang memiliki nilai ekonomi yang lebih rendah daripada lahan pertanian"],
+      "Distribusi manfaat ekonomi tambang tidak merata antara pendatang dan warga lokal")
+  ];
+
+  const EKONOMI = [
+    Q("Dalam ekonomi kreatif, modal utama yang dibutuhkan adalah:",
+      ["Modal finansial","Modal SDM","Modal infrastruktur","Modal budaya"], "Modal SDM"),
+    Q("Produk batik Indonesia banyak diekspor ke Eropa karena dianggap unik dan bernilai seni tinggi. Faktor pendorong perdagangan ini terutama berasal dari ....",
+      ["Jarak geografis yang memudahkan distribusi","Perbedaan mata uang yang menguntungkan","Rendahnya biaya tenaga kerja di Indonesia","Perbedaan budaya yang menghasilkan produk khas"], "Perbedaan budaya yang menghasilkan produk khas"),
+    Q("Dodi, pelajar asal Bali, merancang tas anyaman dari daun lontar dengan motif tradisional. Produknya dipamerkan di \"Bali Art Festival\" dan laris dibeli turis asing. Aktivitas Dodi termasuk ekonomi kreatif karena ....",
+      ["Menggunakan bahan lokal yang mudah ditemui di lingkungannya","Berasal dari ide kreatif dan menghasilkan nilai ekonomi tinggi","Memanfaatkan festival budaya untuk meningkatkan penjualan","Dijual kepada turis asing dan domestik yang memiliki daya beli tinggi"], "Berasal dari ide kreatif dan menghasilkan nilai ekonomi tinggi"),
+    Q("Pak Budi, petani sayur di Desa Sukamaju, setiap pagi mengirimkan hasil panen ke pasar tradisional. Ibu Ani membeli sayur tersebut untuk dijual kembali di warungnya. Fungsi pasar pada kasus di atas adalah ....",
+      ["Pembentuk harga","Distribusi","Promosi","Konsumsi"], "Distribusi"),
+    Q("Harga telur di Pasar Sukamaju stabil Rp30.000/kg. Wabah flu burung menurunkan pasokan 30%, sementara konsumsi protein hewani naik 25%. Jika penurunan pasokan lebih besar dari kenaikan permintaan, dampak paling mungkin terhadap pasar telur adalah ....",
+      ["Harga turun drastis karena permintaan tidak mampu menyerap pasokan yang melimpah",
+       "Harga tetap stabil karena kenaikan permintaan mengimbangi penurunan penawaran",
+       "Harga melonjak tajam disertai penurunan jumlah transaksi akibat kelangkaan",
+       "Harga naik secara moderat disertai peningkatan jumlah permintaan dan penawaran"],
+      "Harga melonjak tajam disertai penurunan jumlah transaksi akibat kelangkaan"),
+    Q("Sebuah lambang organisasi dunia berbentuk bulat bertuliskan 'International Monetary Fund' mengelilingi peta dunia. Lambang tersebut merupakan lambang organisasi dunia yang memiliki tujuan…",
+      ["Mengatur perdagangan barang dan jasa antarnegara secara bebas tanpa hambatan",
+       "Memperkuat kerja sama militer antarnegara anggota dalam rangka membantu perekonomian",
+       "Memberikan bantuan teknis dan keuangan kepada negara-negara anggota untuk menjaga stabilitas ekonomi global",
+       "Menyusun kebijakan moneter nasional secara mandiri tanpa pengaruh internasional"],
+      "Memberikan bantuan teknis dan keuangan kepada negara-negara anggota untuk menjaga stabilitas ekonomi global"),
+    Q("Tika dan teman-temannya membuka usaha kecil menjual makanan sehat di sekolah. Awalnya usaha mereka laris, namun beberapa minggu kemudian penjualan menurun karena muncul pesaing dengan kemasan lebih menarik dan promosi lewat media sosial. Strategi yang paling tepat dilakukan untuk menghadapi situasi tersebut adalah…",
+      ["Mengganti jenis usaha menjadi minuman kekinian karena terlihat lebih populer dan cepat laku",
+       "Menurunkan harga seminimal mungkin untuk mengalahkan pesaing walaupun dengan risiko keuntungan kecil",
+       "Melakukan evaluasi produk, meningkatkan kemasan, dan memperkuat strategi pemasaran digital sesuai tren pasar",
+       "Membeli produk pesaing, meniru konsepnya secara langsung, lalu menjualnya dengan harga lebih rendah"],
+      "Melakukan evaluasi produk, meningkatkan kemasan, dan memperkuat strategi pemasaran digital sesuai tren pasar"),
+    Q("Data laju inflasi tahunan Indonesia lima tahun terakhir:\n2020: 168 | 2021: 187 | 2022: 551 | 2023: 261 | 2024: 290\nPernyataan paling tepat mengenai tren inflasi Indonesia selama lima tahun terakhir adalah…",
+      ["Inflasi mengalami penurunan secara konsisten dari tahun 2020 hingga tahun 2024",
+       "Inflasi mengalami pelonjakan tajam di tahun 2022 hingga tahun 2024",
+       "Inflasi mengalami kenaikan penurunan pada tahun 2021 dan menurun setelahnya",
+       "Inflasi mengalami kenaikan di tahun 2022 dan mulai stabil di tahun berikutnya"],
+      "Inflasi mengalami kenaikan di tahun 2022 dan mulai stabil di tahun berikutnya"),
+    Q("Pemerintah Indonesia menerapkan kebijakan peningkatan upah minimum regional (UMR). Berikut ini beberapa dampak yang mungkin muncul akibat kenaikan UMR:\n(1) Meningkatkan biaya produksi perusahaan secara signifikan\n(2) Meningkatkan daya beli pekerja sehingga konsumsi masyarakat bertambah\n(3) Menyebabkan perusahaan mengurangi jumlah tenaga kerja (PHK)\n(4) Menurunkan produktivitas tenaga kerja karena perusahaan menanggung biaya lebih besar\nJika dilihat dari dampak negatif kenaikan upah minimum, manakah kombinasi jawaban yang tepat dari pernyataan di atas…",
+      ["Benar – Benar – Salah – Benar","Benar – Salah – Salah – Salah","Benar – Salah – Benar – Salah","Salah – Benar – Salah – Benar"], "Benar – Salah – Benar – Salah"),
+    Q("Pemerintah negara X meningkatkan belanja pemerintah sebesar Rp200 triliun. Data awal 2025 (triliun rupiah): Konsumsi rumah tangga 2.000, Konsumsi pemerintah 800, Investasi 700, Ekspor 600, Impor 500, Pajak tidak langsung neto 150.\nPendapatan nasional setelah kebijakan peningkatan belanja pemerintah diberlakukan adalah…",
+      ["Rp 3.600 triliun","Rp 3.800 triliun","Rp 3.750 triliun","Rp 3.450 triliun"], "Rp 3.800 triliun"),
+    Q("Pemerintah daerah pesisir menerapkan beberapa kebijakan untuk meningkatkan sektor maritim dan agrikultur:\n(1) Memberikan pelatihan modernisasi alat tangkap kepada nelayan agar hasil laut meningkat.\n(2) Memotong anggaran subsidi bahan bakar untuk kapal nelayan demi mengurangi defisit anggaran.\n(3) Membatasi penggunaan pupuk kimia dengan menggalakkan pupuk organik untuk menjaga kesuburan tanah.\n(4) Menaikkan tarif ekspor hasil perikanan untuk meningkatkan pemasukan negara.\n(5) Membangun sistem irigasi baru untuk meningkatkan produksi pertanian di daerah kering.\nKebijakan yang dapat meningkatkan produktivitas sektor maritim dan agrikultur secara langsung ditunjukkan oleh nomor...",
+      ["(1), (2), dan (3)","(1), (3), dan (5)","(2), (4), dan (5)","(3), (4), dan (5)"], "(1), (3), dan (5)"),
+    Q("Pemerintah Indonesia menetapkan tarif impor tinggi untuk produk tekstil dari luar negeri sebagai upaya melindungi industri dalam negeri.\nPernyataan A: Pengenaan tarif impor yang tinggi akan meningkatkan harga produk tekstil impor sehingga menurunkan jumlah impor.\nPernyataan B: Kenaikan tarif impor menyebabkan produsen dalam negeri menjadi tergantung pada produk impor karena harga impor yang lebih murah.\nHubungan dua pernyataan yang tepat adalah…",
+      ["Pernyataan A benar, pernyataan B benar, ada hubungan","Pernyataan A benar, pernyataan B benar, tidak ada hubungan","Pernyataan A benar, pernyataan B salah, tidak ada hubungan","Pernyataan A salah, pernyataan B benar, tidak ada hubungan"], "Pernyataan A benar, pernyataan B salah, tidak ada hubungan")
+  ];
+
+  const SEJARAH = [
+    Q("Perhatikan pernyataan berikut :\n(1) Masyarakat pulau Seribu mencari bahan pokok di Jakarta untuk dijual lagi di pulau dalam rangka memenuhi kebutuhan masyarakat\n(2) Dina dan Santi bersaing memperebutkan posisi juara 1 dalam kejuaraan bulu tangkis di sekolah\n(3) Belakangan ini terjadi tawuran antar kampung yang menimbulkan banyak korban\n(4) Untuk persiapan ujian akhir sekolah, Rani dan temannya belajar bersama di rumah\nPernyataan di atas yang menunjukkan faktor-faktor pendorong awal keterlibatan wilayah Nusantara dalam jalur perdagangan antara India dengan Cina adalah ….",
+      ["(1) dan (2)","(1) dan (3)","(2) dan (3)","(2) dan (4)"], "(1) dan (2)"),
+    Q("Perhatikan pernyataan mengenai pengaruh Hindu Budha dalam arsitektur candi di Indonesia!\nPernyataan A: Candi yang ada di Indonesia pada bagian puncaknya dibangun menjulang tinggi.\nPernyataan B: Di dalam kepercayaan agama Hindu, gunung menjadi tempat bersemayam para dewa.\nHubungan dua pernyataan tersebut adalah ....",
+      ["Pernyataan A benar, pernyataan B benar, ada hubungan","Pernyataan A benar, pernyataan B benar, tidak ada hubungan","Pernyataan A benar, pernyataan B salah, tidak ada hubungan","Pernyataan A salah, pernyataan B benar, tidak ada hubungan"], "Pernyataan A benar, pernyataan B benar, ada hubungan"),
+    Q("Tumbuhnya sejumlah emporium pada masa awal masuknya pengaruh Hindu Budha di Indonesia memberikan dampak politik yaitu ….",
+      ["Sumber upeti bagi para penguasa kerajaan di Nusantara","Memperkuat hubungan diplomasi dengan kerajaan India","Tumbuhnya kerajaan-kerajaan yang bercorak Hindu Budha","Munculnya status sosial penguasa baru yaitu kaum ksatria"], "Tumbuhnya kerajaan-kerajaan yang bercorak Hindu Budha"),
+    Q("Pengaruh agama dalam kehidupan politik kerajaan-kerajaan bercorak Islam terlihat pada aspek ….",
+      ["Prosesi sumpah pengangkatan raja menggunakan Al-Qur'an","Hukum kerajaan mengacu kepada syariat agama Islam","Masjid dibangun sebagai pusat kegiatan politik penguasa","Kyai memiliki peran yang setara dengan raja dalam pemerintahan"], "Hukum kerajaan mengacu kepada syariat agama Islam"),
+    Q("Pernyataan A: Jatuhnya Malaka ke tangan Portugis pada tahun 1511 memicu tumbuhnya Kerajaan Cirebon dan Banten.\nPernyataan B: Jatuhnya Malaka ke tangan Portugis mendorong terjadinya perubahan jalur perdagangan.\nHubungan dua pernyataan tersebut adalah ....",
+      ["Pernyataan A benar, pernyataan B benar, ada hubungan","Pernyataan A benar, pernyataan B benar, tidak ada hubungan","Pernyataan A benar, pernyataan B salah, tidak ada hubungan","Pernyataan A salah, pernyataan B benar, tidak ada hubungan"], "Pernyataan A benar, pernyataan B benar, ada hubungan"),
+    Q("Perhatikan pernyataan berikut :\n(1) Dihapuskannya sistem tanam paksa\n(2) Masuknya swasta dalam usaha perkebunan\n(3) Penduduk pribumi diangkat menjadi pegawai\n(4) Dihapuskannya sistem pajak hasil bumi\nPernyataan di atas yang menunjukkan pengaruh dikeluarkannya kebijakan UU Agraria 1870 di Hindia Belanda adalah ….",
+      ["(1) dan (2)","(1) dan (3)","(2) dan (3)","(2) dan (4)"], "(1) dan (2)"),
+    Q("Hasil perundingan Renville 1948 memicu terjadinya ketegangan internal bagi bangsa Indonesia. Hal ini ditunjukkan dengan terjadinya peristiwa ….",
+      ["Ditangkapnya pemimpin Republik oleh Belanda","Terjadinya pemberontakan PKI di Madiun","Tentara Nasional Indonesia hijrah ke Yogyakarta","Dibentuknya Pemerintah Darurat RI di Bukittinggi"], "Terjadinya pemberontakan PKI di Madiun"),
+    Q("Cocokkan tokoh dengan kontribusi politiknya:\n1. Sutan Sjahrir — a) Juru runding dan diplomat ulung pada era revolusi\n2. H. Agus Salim — b) Menyuarakan politik Islam dalam forum nasional\n3. Mohammad Natsir — c) Penguatan diplomasi internasional & pemerintahan sipil\nPasangan yang tepat adalah ....",
+      ["1–a, 2–b, 3–c","1–b, 2–c, 3–a","1–a, 2–c, 3–b","1–c, 2–a, 3–b"], "1–c, 2–a, 3–b"),
+    Q("Setelah Proklamasi 17 Agustus 1945, Indonesia menghadapi berbagai perundingan dengan Belanda. Peristiwa politik manakah yang menghasilkan pengakuan kedaulatan Indonesia secara resmi oleh Belanda?",
+      ["Perundingan Linggarjati (1946)","Perjanjian Renville (1948)","Konferensi Meja Bundar (1949)","Dekrit Presiden (1959)"], "Konferensi Meja Bundar (1949)"),
+    Q("Perhatikan pernyataan berikut!\n(1) Upaya mempertahankan kemerdekaan yang terjadi di berbagai wilayah Indonesia seperti peristiwa pertempuran Surabaya\n(2) Bergabungnya tentara KNIL secara sukarela ke dalam Tentara Republik Indonesia\n(3) Terbentuknya ikatan solidaritas negara-negara Asia Afrika dalam Konferensi Asia Afrika\n(4) Upaya nasionalisasi perusahaan-perusahaan Belanda menjadi milik pemerintah RI pada tahun 1957\nPernyataan yang menunjukkan dorongan internal kebangsaan pada periode awal Republik Indonesia adalah ....",
+      ["(1) dan (2)","(1) dan (4)","(2) dan (3)","(3) dan (4)"], "(1) dan (4)"),
+    Q("Perhatikan pernyataan berikut:\n(1) Siaran televisi nasional pertama (TVRI) berbarengan dengan Asian Games\n(2) Pengenalan internet komersial dan telepon seluler massal\n(3) Peluncuran satelit Palapa sebagai sistem komunikasi nasional\n(4) Perluasan jaringan radio nasional untuk propaganda dan informasi pemerintah\nPernyataan yang benar mengenai perkembangan teknologi komunikasi pada era Orde Lama (1950–1960-an) adalah ....",
+      ["(1) dan (2)","(1) dan (4)","(2) dan (3)","(3) dan (4)"], "(1) dan (4)"),
+    Q("Perhatikan pernyataan berikut :\n(1) Kebutuhan perlindungan dari binatang buas\n(2) Pengawasan terhadap ladang perkebunan\n(3) Ketergantungan terhadap sumber air\n(4) Berkembangnya sistem perdagangan barter\nPernyataan di atas yang menunjukkan faktor-faktor pendorong pola sedenter (menetap) pada masa bercocok tanam adalah ....",
+      ["(1) dan (2)","(1) dan (3)","(2) dan (3)","(2) dan (4)"], "(1) dan (3)")
+  ];
+
+  const ISIAN = [
+    Q("Ikan yang hidup di laut besar dan hidup secara berkelompok adalah ciri dari jenis ikan....",
+      ["Pelagis Besar","Pelagis Kecil","Demersal","Ikan Karang"], "Pelagis Besar"),
+    Q("Bencana yang disebabkan oleh tingginya curah hujan di suatu daerah disebut sebagai bencana ....",
+      ["Hidrometeorologi","Geologi","Klimatologi","Vulkanologi"], "Hidrometeorologi"),
+    Q("Masyarakat perkotaan menganut sistem sosial yang memungkinkan seseorang berpindah dari satu lapisan sosial ke lapisan sosial lain. Sistem stratifikasi ini disebut stratifikasi sosial ....",
+      ["Terbuka","Tertutup","Campuran","Vertikal"], "Terbuka"),
+    Q("Pada masa penjajahan, suatu bangsa yang tidak puas akan kinerja pemerintahan akan melakukan perubahan sosial dengan cepat yang bertujuan mengubah sendi-sendi utama dalam kehidupan masyarakat. Perubahan ini disebut sebagai ....",
+      ["Revolusi","Evolusi","Reformasi","Involusi"], "Revolusi"),
+    Q("Jika dengan adanya kenaikan harga sebesar 10%, harga keseimbangan jeruk sama dengan Rp55.000, maka harga keseimbangan sebelum kenaikan harga adalah ....",
+      ["Rp 50.000","Rp 45.000","Rp 49.500","Rp 55.500"], "Rp 50.000"),
+    Q("Data harga: Beras Rp10.000 (2023) → Rp12.000 (2024); Daging ayam Rp15.000 (2023) → Rp18.000 (2024); Telur ... (2023) → Rp9.600 (2024). Berdasarkan kenaikan harga beras dan daging ayam, tingkat inflasi dan harga telur tahun 2023 yang tepat adalah ....",
+      ["20% dan Rp 8.000","15% dan Rp 8.500","20% dan Rp 8.500","25% dan Rp 8.000"], "20% dan Rp 8.000"),
+    Q("Tokoh-tokoh pendiri organisasi pergerakan Indische Partij yang disebut dengan Tiga Serangkai adalah ....",
+      ["Douwes Dekker, Ki Hadjar Dewantara, dan Cipto Mangunkusumo",
+       "Sutan Sjahrir, H. Agus Salim, dan Mohammad Natsir",
+       "Soekarno, Mohammad Hatta, dan Sutan Sjahrir",
+       "Tjokroaminoto, Semaun, dan Alimin"],
+      "Douwes Dekker, Ki Hadjar Dewantara, dan Cipto Mangunkusumo"),
+    Q("Masyarakat prasejarah mengalami perubahan kehidupan dari Food Gathering ke Food Producing pada periode ....",
+      ["Neolitikum (masa bercocok tanam)","Paleolitikum","Mesolitikum","Megalitikum"], "Neolitikum (masa bercocok tanam)")
+  ];
+
+  const TOPICS = [
+    {id:'geografi', name:'Geografi & Lingkungan', icon:'🌍', orb:'#2dd4bf', glow:'rgba(45,212,191,.6)', bank:GEOGRAFI, desc:GEOGRAFI.length+' soal'},
+    {id:'sosiologi', name:'Sosiologi & Budaya', icon:'👥', orb:'#a78bfa', glow:'rgba(167,139,250,.6)', bank:SOSIOLOGI, desc:SOSIOLOGI.length+' soal'},
+    {id:'ekonomi', name:'Ekonomi', icon:'💰', orb:'#fbbf24', glow:'rgba(251,191,36,.6)', bank:EKONOMI, desc:EKONOMI.length+' soal'},
+    {id:'sejarah', name:'Sejarah', icon:'🏛️', orb:'#fb7185', glow:'rgba(251,113,133,.6)', bank:SEJARAH, desc:SEJARAH.length+' soal'},
+    {id:'isian', name:'Isian Singkat', icon:'✏️', orb:'#60a5fa', glow:'rgba(96,165,250,.6)', bank:ISIAN, desc:ISIAN.length+' soal'}
+  ];
+
+  /* ============ state ============ */
+  const state = {
+    topic:null, questions:[], qIndex:0, score:0, lives:3, streak:0, bestStreak:0,
+    correctCount:0, answered:false, timeLeft:30, timerId:null
+  };
+  const sessionScores = {};
+  let totalScore = 0;
+
+  /* ============ menu rendering ============ */
+  const pathWrap = document.getElementById('planet-path');
+  function renderMenu(){
+    pathWrap.querySelectorAll('.node-row').forEach(n=>n.remove());
+    TOPICS.forEach((t,i)=>{
+      const row=document.createElement('div');
+      row.className = 'node-row ' + (i%2===0?'left':'right');
+      const record = sessionScores[t.id];
+      row.innerHTML = `
+        <div class="planet-card" data-id="${t.id}">
+          ${record?`<div class="planet-stars">${'★'.repeat(record.stars)}${'☆'.repeat(3-record.stars)}</div>`:''}
+          <div class="planet-orb" style="--orb-glow:${t.glow};background:radial-gradient(circle at 35% 30%, ${t.orb}, #0a0e27 75%);animation-delay:${i*0.3}s;">${t.icon}</div>
+          <div class="planet-info"><h3>${t.name}</h3><span>${t.desc}</span></div>
+        </div>`;
+      pathWrap.appendChild(row);
+    });
+    pathWrap.querySelectorAll('.planet-card').forEach(card=>{
+      card.addEventListener('click', ()=> startTopic(card.dataset.id));
+    });
+    document.getElementById('total-score').textContent = totalScore;
+    document.getElementById('planets-done').textContent = `${Object.keys(sessionScores).length}/${TOPICS.length}`;
+  }
+  renderMenu();
+
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  document.getElementById('btn-back').addEventListener('click', ()=>{
+    clearInterval(state.timerId);
+    renderMenu();
+    showScreen('screen-menu');
+  });
+  document.getElementById('btn-tomap').addEventListener('click', ()=>{
+    renderMenu();
+    showScreen('screen-menu');
+  });
+  document.getElementById('btn-retry').addEventListener('click', ()=> startTopic(state.topic.id));
+
+  /* ============ game logic ============ */
+  function startTopic(topicId){
+    const topic = TOPICS.find(t=>t.id===topicId);
+    state.topic = topic;
+    state.questions = shuffle(topic.bank);
+    state.qIndex = 0; state.score = 0; state.lives = 3; state.streak = 0; state.bestStreak = 0;
+    state.correctCount = 0;
+
+    renderHearts();
+    document.getElementById('game-score').textContent = '0';
+    document.getElementById('streak-val').textContent = '0';
+    document.getElementById('mascot').textContent = '🛰️';
+    showScreen('screen-game');
+    renderQuestion();
+  }
+
+  function renderHearts(){
+    const row = document.getElementById('hearts-row');
+    row.innerHTML='';
+    for(let i=0;i<3;i++){
+      const span=document.createElement('span');
+      span.className='heart'+(i>=state.lives?' lost':'');
+      span.id='heart-'+i;
+      span.textContent='❤️';
+      row.appendChild(span);
+    }
+  }
+
+  function renderProgress(){
+    const track = document.getElementById('progress-track');
+    track.innerHTML='';
+    for(let i=0;i<state.questions.length;i++){
+      const dot=document.createElement('div');
+      dot.className='progress-dot'+(i<state.qIndex?' done':(i===state.qIndex?' current':''));
+      track.appendChild(dot);
+    }
+  }
+
+  const LETTERS = ['A','B','C','D'];
+  function renderQuestion(){
+    state.answered = false;
+    const q = state.questions[state.qIndex];
+    document.getElementById('topic-tag').textContent = state.topic.name;
+    document.getElementById('question-num').textContent = `Soal ${state.qIndex+1} dari ${state.questions.length}`;
+    document.getElementById('question-text').textContent = q.text;
+    const shuffledOpts = shuffle(q.options);
+    const list = document.getElementById('options-list');
+    list.innerHTML='';
+    shuffledOpts.forEach((opt,i)=>{
+      const btn=document.createElement('button');
+      btn.className='opt-btn';
+      btn.innerHTML = `<span class="opt-badge">${LETTERS[i]}</span><span>${opt}</span>`;
+      btn.addEventListener('click', ()=>selectAnswer(opt, btn, q));
+      list.appendChild(btn);
+    });
+    document.getElementById('explain-box').classList.remove('show');
+    document.getElementById('explain-box').innerHTML='';
+    document.getElementById('btn-next').classList.remove('show');
+    document.getElementById('quiz-card').classList.remove('flash-correct','flash-wrong','shake');
+    renderProgress();
+    startTimer();
+  }
+
+  function startTimer(){
+    clearInterval(state.timerId);
+    state.timeLeft = 30;
+    const fill = document.getElementById('timer-fill');
+    fill.style.transition='none';
+    fill.style.width='100%';
+    fill.style.background = 'var(--cyan)';
+    requestAnimationFrame(()=>{ fill.style.transition='width 1s linear, background .3s'; });
+    state.timerId = setInterval(()=>{
+      state.timeLeft--;
+      const pct = Math.max(0,(state.timeLeft/30)*100);
+      fill.style.width = pct+'%';
+      if(pct<35) fill.style.background = 'var(--coral)';
+      else if(pct<65) fill.style.background = 'var(--gold)';
+      if(state.timeLeft<=0){
+        clearInterval(state.timerId);
+        if(!state.answered) selectAnswer(null, null, state.questions[state.qIndex]);
+      }
+    },1000);
+  }
+
+  function selectAnswer(opt, btnEl, q){
+    if(state.answered) return;
+    state.answered = true;
+    clearInterval(state.timerId);
+    const correct = (opt === q.correct);
+    const allBtns = document.querySelectorAll('.opt-btn');
+    allBtns.forEach(b=>{
+      b.disabled = true;
+      const txt = b.textContent.replace(/^[A-D]/,'').trim();
+      if(txt === q.correct) b.classList.add('correct');
+      else if(b===btnEl) b.classList.add('wrong');
+      else b.classList.add('dim');
+    });
+
+    const card = document.getElementById('quiz-card');
+    const mascot = document.getElementById('mascot');
+
+    if(correct){
+      state.correctCount++;
+      state.streak++;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      const bonus = Math.min(state.streak*3, 30);
+      const timeBonus = Math.max(0, state.timeLeft);
+      const gained = 15 + bonus + Math.round(timeBonus/3);
+      state.score += gained;
+      card.classList.add('flash-correct');
+      mascot.classList.remove('sad'); mascot.classList.add('happy');
+      mascot.textContent = '🛰️';
+      setTimeout(()=>mascot.classList.remove('happy'), 650);
+      spawnFloatText('+'+gained, card);
+      spawnConfetti(card);
+    } else {
+      state.streak = 0;
+      if(state.lives>0){
+        state.lives--;
+        const heartEl = document.getElementById('heart-'+state.lives);
+        if(heartEl){ heartEl.classList.add('heart-break'); setTimeout(()=>{heartEl.classList.add('lost');},400); }
+      }
+      card.classList.add('flash-wrong','shake');
+      mascot.classList.remove('happy'); mascot.classList.add('sad');
+      mascot.textContent = '💫';
+      setTimeout(()=>{ mascot.classList.remove('sad'); mascot.textContent='🛰️'; }, 700);
+    }
+
+    document.getElementById('game-score').textContent = state.score;
+    document.getElementById('streak-val').textContent = state.streak;
+
+    const explainBox = document.getElementById('explain-box');
+    explainBox.innerHTML = (opt===null? '⏰ Waktu habis! ' : '') + `Jawaban benar: <b>${q.correct}</b>`;
+    explainBox.classList.add('show');
+
+    const nextBtn = document.getElementById('btn-next');
+    nextBtn.textContent = (state.qIndex===state.questions.length-1) ? 'Lihat Hasil →' : 'Lanjut →';
+    nextBtn.classList.add('show');
+    nextBtn.onclick = ()=>{
+      if(state.lives<=0){ finishTopic(); return; }
+      if(state.qIndex >= state.questions.length-1){ finishTopic(); }
+      else { state.qIndex++; renderQuestion(); }
+    };
+  }
+
+  function spawnFloatText(text, container){
+    const el=document.createElement('div');
+    el.className='float-points';
+    el.textContent=text;
+    container.appendChild(el);
+    setTimeout(()=>el.remove(),1000);
+  }
+
+  function spawnConfetti(container){
+    const canvas = document.getElementById('confetti-canvas');
+    const rect = container.getBoundingClientRect();
+    canvas.width = rect.width; canvas.height = rect.height;
+    const ctx = canvas.getContext('2d');
+    const colors = ['#8b5cf6','#2dd4bf','#fbbf24','#fb7185','#60a5fa'];
+    const particles = Array.from({length:26}, ()=>({
+      x: rect.width/2 + randInt(-40,40),
+      y: rect.height*0.15,
+      vx: (Math.random()-0.5)*6,
+      vy: -Math.random()*6-2,
+      size: randInt(4,8),
+      color: pick(colors),
+      rot: Math.random()*Math.PI,
+      vr: (Math.random()-0.5)*0.3,
+      life: 0
+    }));
+    let frame=0;
+    function tick(){
+      frame++;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      particles.forEach(p=>{
+        p.vy += 0.22; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life++;
+        ctx.save();
+        ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.max(0, 1-frame/50);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);
+        ctx.restore();
+      });
+      if(frame<50) requestAnimationFrame(tick);
+      else ctx.clearRect(0,0,canvas.width,canvas.height);
+    }
+    tick();
+  }
+
+  function finishTopic(){
+    clearInterval(state.timerId);
+    totalScore += state.score;
+    const pct = state.correctCount/state.questions.length;
+    let stars = 1;
+    if(pct>=0.9) stars=3; else if(pct>=0.6) stars=2; else if(pct<=0.2) stars=0;
+    sessionScores[state.topic.id] = {score:state.score, correct:state.correctCount, stars};
+
+    document.getElementById('result-stars').innerHTML =
+      Array.from({length:3},(_,i)=>`<span>${i<stars?'⭐':'☆'}</span>`).join('');
+    const titles = ['Yuk Semangat Lagi!','Lumayan, Terus Berlatih!','Hebat Sekali!','Luar Biasa, Calon Juara OSN!'];
+    document.getElementById('result-title').textContent = titles[stars];
+    const messages = [
+      'Jangan menyerah, pelajari lagi materinya ya!',
+      'Sedikit lagi menguasai topik ini!',
+      'Pemahamanmu sudah sangat baik!',
+      'Kamu benar-benar menguasai '+state.topic.name+'!'
+    ];
+    document.getElementById('result-msg').textContent = messages[stars];
+    document.getElementById('result-correct').textContent = `${state.correctCount}/${state.questions.length}`;
+    document.getElementById('result-score').textContent = state.score;
+    document.getElementById('result-streak').textContent = state.bestStreak;
+
+    showScreen('screen-result');
+  }
+
+})();
+</script>
+</body>
+</html>
